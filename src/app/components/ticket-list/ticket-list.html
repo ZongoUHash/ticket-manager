@@ -1,0 +1,92 @@
+<div class="ticket-list-container">
+  <h2>Liste des Tickets</h2>
+  
+  <div class="search-box">
+    <input 
+      type="text" 
+      [(ngModel)]="searchTerm" 
+      (input)="onSearch()"
+      placeholder="Rechercher par titre..."
+      class="search-input">
+  </div>
+
+  <div *ngIf="isLoading" class="loader-container">
+    <div class="loader"></div>
+    <p>Chargement des tickets...</p>
+  </div>
+
+  <div *ngIf="!isLoading && filteredTickets.length === 0" class="no-tickets">
+    <p>Aucun ticket trouvé.</p>
+    <a routerLink="/tickets/new" class="btn-primary">Créer un ticket</a>
+  </div>
+
+  <div class="tickets-grid">
+    <div *ngFor="let ticket of filteredTickets" class="ticket-card">
+      <div class="ticket-header">
+        <h3>{{ ticket.titre }}</h3>
+        <div class="ticket-actions-container" *ngIf="ticket.id">
+          <button (click)="togglePopover(ticket.id)" class="btn-actions">⋮</button>
+          <div *ngIf="activePopover === ticket.id" class="popover">
+            <button (click)="openEditModal(ticket)" class="popover-item" title="Éditer">
+              ✎ Éditer
+            </button>
+            <button [routerLink]="['/tickets', ticket.id]" class="popover-item" title="Voir détails">
+              👁 Voir détails
+            </button>
+            <button (click)="openDeleteModal(ticket)" class="popover-item delete" title="Supprimer">
+              🗑 Supprimer
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <span [class]="getStatutClass(ticket.statut)" class="badge">
+        {{ getStatutLabel(ticket.statut) }}
+      </span>
+      
+      <p class="ticket-description">{{ ticket.description }}</p>
+      
+      <div class="ticket-footer">
+        <span class="date">{{ ticket.dateCreation | date:'dd/MM/yyyy' }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showEditModal" class="modal-overlay" (click)="closeEditModal()">
+  <div class="modal-edit" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Éditer le ticket</h3>
+      <button (click)="closeEditModal()" class="btn-close">×</button>
+    </div>
+    <div class="modal-body">
+      <app-ticket-form 
+        *ngIf="ticketToEdit"
+        [ticket]="ticketToEdit"
+        (saved)="onEditSaved()">
+      </app-ticket-form>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showDeleteModal" class="modal-overlay" (click)="closeDeleteModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Confirmer la suppression</h3>
+      <button (click)="closeDeleteModal()" class="btn-close">×</button>
+    </div>
+    <div class="modal-body">
+      <p>Êtes-vous sûr de vouloir supprimer le ticket "<strong>{{ ticketToDelete?.titre }}</strong>" ?</p>
+      <p class="warning">Cette action est irréversible.</p>
+    </div>
+    <div class="modal-footer">
+      <button (click)="closeDeleteModal()" class="btn-cancel">Annuler</button>
+      <button 
+        (click)="confirmDelete()"
+        [disabled]="isDeleting"
+        class="btn-confirm-delete">
+        {{ isDeleting ? 'Suppression...' : 'Supprimer' }}
+      </button>
+    </div>
+  </div>
+</div>

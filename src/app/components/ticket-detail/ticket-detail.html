@@ -1,0 +1,76 @@
+<div class="detail-container" *ngIf="ticket">
+  <div class="detail-header">
+    <h2>{{ ticket.titre }}</h2>
+    <span [ngClass]="getStatutClass(ticket.statut)" class="badge">
+      {{ getStatutLabel(ticket.statut) }}
+    </span>
+  </div>
+
+  <div class="detail-body">
+    <div class="info-section">
+      <h3>Description</h3>
+      <p>{{ ticket.description }}</p>
+    </div>
+
+    <div class="info-section">
+      <h3>Informations</h3>
+      <p><strong>ID:</strong> {{ ticket.id }}</p>
+      <p><strong>Date de création:</strong> {{ ticket.dateCreation | date:'dd/MM/yyyy HH:mm' }}</p>
+    </div>
+
+    <div class="info-section">
+      <h3>Statut</h3>
+      <p>Statut actuel: <strong>{{ getStatutLabel(ticket.statut) }}</strong></p>
+      <button (click)="openStatutModal()" class="btn-change-statut">
+        <span class="material-icons">edit</span>
+        Changer le statut
+      </button>
+    </div>
+  </div>
+
+  <div class="detail-footer">
+    <a routerLink="/tickets" class="btn-back">← Retour à la liste</a>
+  </div>
+
+  <div *ngIf="showStatutModal" class="modal-overlay" (click)="closeStatutModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Changer le statut</h3>
+        <button (click)="closeStatutModal()" class="btn-close">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="statut-buttons">
+          <button 
+            (click)="selectStatut('a-faire')"
+            [class.active]="selectedStatut === 'a-faire'"
+            class="btn-statut statut-a-faire">
+            À faire
+          </button>
+          <button 
+            (click)="selectStatut('en-cours')"
+            [class.active]="selectedStatut === 'en-cours'"
+            class="btn-statut statut-en-cours">
+            En cours
+          </button>
+          <button 
+            (click)="selectStatut('termine')"
+            [class.active]="selectedStatut === 'termine'"
+            class="btn-statut statut-termine">
+            Terminé
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button (click)="closeStatutModal()" class="btn-cancel">Annuler</button>
+        <button 
+          (click)="saveStatut()"
+          [disabled]="isSaving || selectedStatut === ticket.statut"
+          class="btn-confirm">
+          {{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

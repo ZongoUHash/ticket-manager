@@ -1,0 +1,57 @@
+<div class="form-container">
+  <h2>{{ isEditMode ? 'Modifier le ticket' : 'Nouveau Ticket' }}</h2>
+  
+  <form (ngSubmit)="onSubmit()" #ticketForm="ngForm">
+    <div class="form-group">
+      <label for="titre">Titre *</label>
+      <input 
+        type="text" 
+        id="titre"
+        name="titre"
+        [(ngModel)]="form.titre" 
+        required
+        placeholder="Ex: Bug sur la page d'accueil"
+        class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description *</label>
+      <textarea 
+        id="description"
+        name="description"
+        [(ngModel)]="form.description" 
+        required
+        rows="5"
+        placeholder="Décrivez le problème en détail..."
+        class="form-control"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="statut">Statut</label>
+      <select 
+        id="statut"
+        name="statut"
+        [(ngModel)]="form.statut" 
+        class="form-control">
+        <option value="a-faire">À faire</option>
+        <option value="en-cours">En cours</option>
+        <option value="termine">Terminé</option>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button 
+        type="submit" 
+        class="btn-submit"
+        [disabled]="!ticketForm.valid || isSubmitting">
+        {{ isSubmitting ? 'Enregistrement...' : (isEditMode ? 'Modifier' : 'Créer le ticket') }}
+      </button>
+      <button 
+        type="button" 
+        class="btn-cancel"
+        (click)="onCancel()">
+        Annuler
+      </button>
+    </div>
+  </form>
+</div>
