@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -29,7 +29,8 @@ export class TicketListComponent implements OnInit {
   constructor(
     private ticketService: TicketService,
     private notificationService: NotificationService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone
   ) {}
 
   ngOnInit(): void {
@@ -38,12 +39,23 @@ export class TicketListComponent implements OnInit {
 
   loadTickets(): void {
     this.isLoading = true;
-    this.ticketService.getTickets().subscribe(tickets => {
-      this.tickets = tickets;
-      this.isLoading = false;
-      this.onSearch();
-      this.cdr.detectChanges();
+    const subscription = this.ticketService.getTickets().subscribe({
+      next: (tickets) => {
+        this.tickets = tickets;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+        this.onSearch();
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      }
     });
+
+    setTimeout(() => {
+      this.isLoading = false;
+      this.cdr.markForCheck();
+    }, 5000);
   }
 
   onSearch(): void {
@@ -91,26 +103,26 @@ export class TicketListComponent implements OnInit {
     this.showDeleteModal = false;
     this.ticketToDelete = null;
     this.isDeleting = false;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   async confirmDelete(): Promise<void> {
     if (this.ticketToDelete?.id) {
       this.isDeleting = true;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
+      
       try {
         await this.ticketService.deleteTicket(this.ticketToDelete.id);
         this.notificationService.showSuccess('Ticket supprimé avec succès !');
-        this.showDeleteModal = false;
-        this.ticketToDelete = null;
-        this.isDeleting = false;
-        this.cdr.detectChanges();
+        this.closeDeleteModal();
         this.loadTickets();
       } catch (error) {
-        this.notificationService.showError('Erreur lors de la suppression du ticket.');
-        this.isDeleting = false;
-        this.cdr.detectChanges();
-        console.error('Erreur:', error);
+        this.notificationService.showError('Vous n\'avez pas la permission de supprimer ce ticket.');
+        setTimeout(() => {
+          this.isDeleting = false;
+          this.closeDeleteModal();
+          this.cdr.markForCheck();
+        }, 2000);
       }
     }
   }

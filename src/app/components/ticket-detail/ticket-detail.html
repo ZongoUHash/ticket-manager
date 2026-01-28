@@ -21,10 +21,14 @@
     <div class="info-section">
       <h3>Statut</h3>
       <p>Statut actuel: <strong>{{ getStatutLabel(ticket.statut) }}</strong></p>
-      <button (click)="openStatutModal()" class="btn-change-statut">
-        <span class="material-icons">edit</span>
-        Changer le statut
-      </button>
+      <div class="button-group">
+        <button (click)="openEditModal()" class="btn-edit">
+          ✎ Éditer
+        </button>
+        <button (click)="openStatutModal()" class="btn-change-statut">
+          Changer le statut
+        </button>
+      </div>
     </div>
   </div>
 
@@ -32,13 +36,38 @@
     <a routerLink="/tickets" class="btn-back">← Retour à la liste</a>
   </div>
 
+  <!-- Modal Édition -->
+  <div *ngIf="showEditModal" class="modal-overlay" (click)="closeEditModal()">
+    <div class="modal-edit" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Éditer le ticket</h3>
+        <button (click)="closeEditModal()" class="btn-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Titre</label>
+          <input [(ngModel)]="editForm.titre" type="text" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea [(ngModel)]="editForm.description" class="form-control" rows="5"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button (click)="closeEditModal()" class="btn-cancel">Annuler</button>
+        <button (click)="saveEdit()" [disabled]="isSaving" class="btn-confirm">
+          {{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Changer Statut -->
   <div *ngIf="showStatutModal" class="modal-overlay" (click)="closeStatutModal()">
     <div class="modal" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <h3>Changer le statut</h3>
-        <button (click)="closeStatutModal()" class="btn-close">
-          <span class="material-icons">close</span>
-        </button>
+        <button (click)="closeStatutModal()" class="btn-close">×</button>
       </div>
       <div class="modal-body">
         <div class="statut-buttons">

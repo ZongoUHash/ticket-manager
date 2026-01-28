@@ -33,7 +33,6 @@ export class LoginComponent {
       const success = await this.authService.login(this.email, this.password);
       
       if (success) {
-        // Attendre que l'utilisateur soit chargé
         this.authService.currentUser$
           .pipe(
             filter(user => user !== null),

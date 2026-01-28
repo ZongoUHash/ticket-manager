@@ -69,14 +69,15 @@
   margin: 8px 0;
 }
 
-.btn-change-statut {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.button-group {
+  display: flex;
+  gap: 10px;
   margin-top: 15px;
+}
+
+.btn-edit,
+.btn-change-statut {
   padding: 10px 20px;
-  background: #3f51b5;
-  color: white;
   border: none;
   border-radius: 4px;
   font-size: 14px;
@@ -85,12 +86,22 @@
   transition: background 0.3s;
 }
 
-.btn-change-statut:hover {
+.btn-edit {
+  background: #3f51b5;
+  color: white;
+}
+
+.btn-edit:hover {
   background: #303f9f;
 }
 
-.btn-change-statut .material-icons {
-  font-size: 20px;
+.btn-change-statut {
+  background: #2196f3;
+  color: white;
+}
+
+.btn-change-statut:hover {
+  background: #1976d2;
 }
 
 .statut-buttons {
@@ -118,11 +129,6 @@
   opacity: 1;
   border-color: #333;
   transform: scale(1.05);
-}
-
-.btn-statut:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
 }
 
 .detail-footer {
@@ -158,13 +164,18 @@
   backdrop-filter: blur(5px);
 }
 
-.modal {
+.modal,
+.modal-edit {
   background: white;
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   max-width: 400px;
   width: 90%;
   animation: slideUp 0.3s ease-in-out;
+}
+
+.modal-edit {
+  max-width: 500px;
 }
 
 .modal-header {
@@ -186,23 +197,41 @@
   cursor: pointer;
   color: #999;
   padding: 0;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  font-size: 28px;
+  line-height: 1;
 }
 
 .btn-close:hover {
   color: #333;
 }
 
-.btn-close .material-icons {
-  font-size: 24px;
-}
-
 .modal-body {
   padding: 20px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-weight: 500;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #3f51b5;
 }
 
 .modal-footer {
@@ -266,9 +295,4 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.material-icons {
-  font-size: 24px;
-  user-select: none;
 }

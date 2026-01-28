@@ -60,9 +60,11 @@ export class TicketFormComponent implements OnInit {
           setTimeout(() => this.router.navigate(['/tickets']), 1500);
         }
       } catch (error) {
-        this.notificationService.showError('Erreur lors de l\'opération.');
-        this.isSubmitting = false;
-        console.error('Erreur:', error);
+        this.notificationService.showError('Vous n\'avez pas la permission de modifier ce ticket.');
+        setTimeout(() => {
+          this.isSubmitting = false;
+          this.saved.emit();
+        }, 2000);
       }
     }
   }
